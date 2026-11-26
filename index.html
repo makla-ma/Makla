@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0b6e66">
+<title>Makla</title>
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f6f9f8;--surface:#fff;--ink:#12302c;--muted:#5d7773;--brand:#0b6e66;--accent:#f2b705;--line:#dbe7e4;--on-brand:#fff;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root{--bg:#0d1f1d;--surface:#15302d;--ink:#e9f4f2;--muted:#9bb8b3;--brand:#2bb3a6;--line:#25443f;--on-brand:#06201d}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Tajawal",system-ui,sans-serif;line-height:1.6}
+.app{max-width:480px;margin:0 auto;min-height:100vh;padding-bottom:90px}
+header{padding:18px 18px 6px}
+h1{font-size:26px;font-weight:800;margin:0}h2{font-size:18px;margin:18px 0 6px}
+.sub,.meta{color:var(--muted);font-size:14px;margin:2px 0 0}
+.top{display:flex;justify-content:space-between;align-items:center;padding:12px 18px 0}
+.modes{display:flex;margin:12px 18px 0;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:4px}
+.modes button{flex:1;border:0;background:none;color:var(--ink);font:inherit;padding:8px;border-radius:9px;cursor:pointer}
+.modes button[aria-pressed="true"]{background:var(--brand);color:var(--on-brand)}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:12px 18px}
+.chip{border:1px solid var(--line);background:var(--surface);color:var(--ink);padding:7px 15px;border-radius:99px;font:inherit;font-size:14px;white-space:nowrap;cursor:pointer}
+.chip[aria-pressed="true"]{background:var(--brand);color:var(--on-brand);border-color:var(--brand)}
+.list{padding:4px 18px;display:grid;gap:12px}
+.resto{display:flex;gap:14px;align-items:center;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:12px;text-align:right;width:100%;font:inherit;color:inherit;cursor:pointer}
+.emoji{font-size:36px;width:64px;height:64px;border-radius:12px;display:grid;place-items:center;background:var(--bg);flex:none}
+.resto b{display:block;font-size:17px}
+.back,.link{background:none;border:0;color:var(--brand);font:inherit;font-weight:500;padding:14px 18px 0;cursor:pointer}
+.pad{padding:0 18px}
+.dish,.row{display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}
+.dish .t{flex:1}.dish b{display:block}.price{font-weight:800}.row{justify-content:space-between}
+.add,.sm{background:var(--brand);color:var(--on-brand);border:0;border-radius:10px;padding:8px 14px;font:inherit;font-weight:500;cursor:pointer}
+.sm.x{background:none;color:var(--muted);border:1px solid var(--line)}
+.bar{position:fixed;inset:auto 0 0 0;padding:10px 18px calc(10px + env(safe-area-inset-bottom,0px));background:var(--bg);border-top:1px solid var(--line)}
+.bar button{display:flex;justify-content:space-between;width:100%;max-width:444px;margin:0 auto;background:var(--accent);color:#2a2000;border:0;border-radius:14px;padding:14px 18px;font:inherit;font-weight:800;font-size:16px;cursor:pointer}
+.qty{display:flex;align-items:center;gap:10px}
+.qty button{width:30px;height:30px;border-radius:50%;border:1px solid var(--line);background:var(--surface);color:var(--ink);font-size:18px;cursor:pointer}
+.big{width:100%;background:var(--brand);color:var(--on-brand);border:0;border-radius:14px;padding:15px;font:inherit;font-weight:800;font-size:16px;margin-top:14px;cursor:pointer}
+input,select{width:100%;font:inherit;padding:11px;margin:5px 0;border:1px solid var(--line);border-radius:10px;background:var(--surface);color:var(--ink)}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:14px;margin:10px 0}
+.step{display:flex;gap:12px;align-items:center;padding:5px 0;color:var(--muted)}
+.dot{width:14px;height:14px;border-radius:50%;border:2px solid var(--line);flex:none}
+.step.done{color:var(--ink)}.step.done .dot{background:var(--brand);border-color:var(--brand)}
+.err{color:#c0392b;font-size:14px;min-height:20px}
+.empty{color:var(--muted);text-align:center;padding:30px 0}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+</style>
+</head>
+<body>
+<div class="app" id="app"><div class="empty">...</div></div>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script>
+firebase.initializeApp({
+  apiKey:"AIzaSyCZKx5P-8hF9ua0Pcwh1skoRsg6lDEekNI",
+  authDomain:"makla-b3c6b.firebaseapp.com",
+  projectId:"makla-b3c6b",
+  storageBucket:"makla-b3c6b.firebasestorage.app",
+  messagingSenderId:"974035063616",
+  appId:"1:974035063616:web:168c21a16b3027de12a0a5"
+});
+var auth=firebase.auth(),db=firebase.firestore();
+var R=[
+{id:1,n:"مطعم الأصالة",e:"🍲",c:"مغربي",t:"25–35 د",f:12,m:[["طاجين دجاج بالليمون",55],["كسكس بالخضرة",50],["بسطيلة",45]]},
+{id:2,n:"بيتزا نابولي",e:"🍕",c:"بيتزا",t:"30–40 د",f:15,m:[["مارغريتا",45],["بيتزا 4 فرماج",65],["بيتزا الخضر",55]]},
+{id:3,n:"برغر سيتي",e:"🍔",c:"برغر",t:"20–30 د",f:10,m:[["شيز برغر",42],["برغر مزدوج",58],["بطاطس مقلية",18]]},
+{id:4,n:"ساندويتشات الحومة",e:"🥙",c:"ساندويتش",t:"15–25 د",f:8,m:[["كفتة مشوية",25],["مخلط",30],["بوكاديو دجاج",28]]}
+];
+var cats=["الكل","مغربي","بيتزا","برغر","ساندويتش"];
+var ST=["تم استلام الطلب","المطعم كيحضر الوجبة","الموزع فالطريق","تم التوصيل. بالصحة!"];
+var S={ready:false,user:null,prof:null,mode:"cust",view:"home",cat:"الكل",rid:null,crid:null,cart:{},dishes:[],orders:[],err:"",signup:false};
+var subs=[],app=document.getElementById("app");
+function esc(s){var d=document.createElement("div");d.textContent=s==null?"":s;return d.innerHTML}
+function v(id){var e=document.getElementById(id);return e?e.value.trim():""}
+function rs(id){return R.filter(function(r){return r.id===id})[0]}
+function menu(id){return rs(id).m.map(function(x){return{name:x[0],price:x[1]}}).concat(S.dishes.filter(function(d){return d.r===id}))}
+function items(){return Object.keys(S.cart).map(function(k){return{name:k,p:S.cart[k].p,q:S.cart[k].q}})}
+function count(){return items().reduce(function(s,x){return s+x.q},0)}
+function sub(){return items().reduce(function(s,x){return s+x.p*x.q},0)}
+function isRest(){return S.prof&&S.prof.role==="rest"&&rs(+S.prof.rid)}
+function go(w,id){S.view=w;if(id)S.rid=id;S.err="";render();window.scrollTo(0,0)}
+function snap(s){return s.docs.map(function(d){var x=d.data();x.id=d.id;return x})}
+function soft(){var a=document.activeElement;if(a&&(a.tagName==="INPUT"||a.tagName==="SELECT"))return;render()}
+function listen(){
+  subs.push(db.collection("dishes").onSnapshot(function(s){S.dishes=snap(s);soft()},function(){}));
+  var q=isRest()?db.collection("orders").where("r","==",+S.prof.rid):db.collection("orders").where("uid","==",S.user.uid);
+  subs.push(q.onSnapshot(function(s){S.orders=snap(s).sort(function(a,b){return b.t-a.t});soft()},function(e){S.err="تعذر تحميل الطلبات";soft()}));
+}
+function unlisten(){subs.forEach(function(u){u()});subs=[]}
+auth.onAuthStateChanged(function(u){
+  unlisten();S.user=u;S.prof=null;S.orders=[];
+  if(!u){S.ready=true;return render()}
+  db.collection("users").doc(u.uid).get().then(function(d){S.prof=d.exists?d.data():{};if(isRest())S.mode="rest";S.ready=true;listen();render()})
+  .catch(function(){S.prof={};S.ready=true;listen();render()});
+});
+function login(){auth.signInWithEmailAndPassword(v("a_e"),v("a_p")).catch(function(e){S.err=errTxt(e);render()})}
+function register(){
+  var n=v("a_n"),p=v("a_t");if(!n||!p){S.err="عمر الاسم والهاتف.";return render()}
+  auth.createUserWithEmailAndPassword(v("a_e"),v("a_p")).then(function(c){
+    return db.collection("users").doc(c.user.uid).set({name:n,phone:p,role:"cust"})
+  }).catch(function(e){S.err=errTxt(e);render()});
+}
+function errTxt(e){var m={"auth/invalid-email":"الإيميل ماشي صحيح.","auth/weak-password":"كلمة السر خاص تكون 6 حروف على الأقل.","auth/email-already-in-use":"هاد الإيميل مستعمل. دخل بيه.","auth/invalid-credential":"الإيميل ولا كلمة السر غالطين.","auth/missing-password":"كتب كلمة السر."};return m[e.code]||("وقع مشكل: "+e.code)}
+function logout(){S.cart={};S.mode="cust";S.view="home";auth.signOut()}
+function add(i){var m=menu(S.rid)[i];
+  if(S.crid&&S.crid!==S.rid&&count()){if(!confirm("السلة فيها وجبات من مطعم آخر. نفرغوها؟"))return;S.cart={}}
+  S.crid=S.rid;var c=S.cart[m.name]||(S.cart[m.name]={p:m.price,q:0});c.q++;render()}
+function chg(n,d){S.cart[n].q+=d;if(S.cart[n].q<=0)delete S.cart[n];if(!count())S.view="menu";render()}
+function bar(){var n=count();return n?'<div class="bar"><button onclick="go(\'cart\')"><span>شوف السلة ('+n+')</span><span>'+sub()+' د.م</span></button></div>':''}
+function order(){
+  var nm=v("f_n"),ph=v("f_p"),ad=v("f_a");
+  if(!nm||!ph||!ad){S.err="عمر الاسم والهاتف والعنوان.";return render()}
+  var r=rs(S.crid);
+  db.collection("orders").add({uid:S.user.uid,r:r.id,rn:r.n,items:items(),total:sub()+r.f,s:0,t:Date.now(),name:nm,phone:ph,addr:ad})
+  .then(function(){S.cart={};go("track")}).catch(function(){S.err="وقع مشكل فإرسال الطلب. عاود حاول.";render()});
+}
+function next(id,s){if(s<3)db.collection("orders").doc(id).update({s:s+1})}
+function addDish(){var n=v("d_n"),p=+v("d_p");if(!n||!(p>0))return;
+  db.collection("dishes").add({r:+S.prof.rid,name:n,price:p}).then(function(){document.getElementById("d_n").value="";document.getElementById("d_p").value=""})}
+function delDish(id){if(confirm("مسح هاد الوجبة؟"))db.collection("dishes").doc(id).delete()}
+function steps(s){return ST.map(function(t,i){return '<div class="step'+(i<=s?' done':'')+'"><span class="dot"></span>'+t+'</div>'}).join("")}
+function render(){
+  if(!S.ready){return}
+  var h="";
+  if(!S.user){
+    h='<header><h1>Makla</h1><p class="sub">'+(S.signup?'حساب جديد':'دخل لحسابك')+'</p></header><div class="pad">'+
+    (S.signup?'<input id="a_n" placeholder="الاسم"><input id="a_t" type="tel" placeholder="رقم الهاتف">':'')+
+    '<input id="a_e" type="email" placeholder="الإيميل" autocomplete="email"><input id="a_p" type="password" placeholder="كلمة السر" autocomplete="current-password">'+
+    '<div class="err">'+esc(S.err)+'</div><button class="big" style="margin-top:4px" onclick="'+(S.signup?'register()':'login()')+'">'+(S.signup?'صاوب الحساب':'دخل')+'</button>'+
+    '<button class="link" style="padding:14px 0" onclick="S.signup=!S.signup;S.err=\'\';render()">'+(S.signup?'عندي حساب، دخل':'ما عنديش حساب، صاوب واحد')+'</button></div>';
+    app.innerHTML=h;return;
+  }
+  h='<div class="top"><span class="meta">'+esc((S.prof&&S.prof.name)||S.user.email)+'</span><button class="sm x" onclick="logout()">خروج</button></div>';
+  if(isRest())h+='<div class="modes"><button aria-pressed="'+(S.mode==="cust")+'" onclick="S.mode=\'cust\';S.view=\'home\';render()">زبون</button><button aria-pressed="'+(S.mode==="rest")+'" onclick="S.mode=\'rest\';render()">مطعم</button></div>';
+  if(S.mode==="rest"&&isRest()){
+    var r=rs(+S.prof.rid),ds=S.dishes.filter(function(d){return d.r===r.id});
+    h+='<header><h1>'+r.e+' '+r.n+'</h1><p class="sub">لوحة المطعم</p></header><div class="pad"><h2>الطلبات ('+S.orders.length+')</h2>'+
+    (S.orders.length?S.orders.map(function(o){return '<div class="card"><b>'+esc(o.name)+'</b> · '+esc(o.phone)+'<div class="meta">'+esc(o.addr)+'</div>'+o.items.map(function(x){return '<div>'+x.q+' × '+esc(x.name)+'</div>'}).join("")+'<div class="row"><span>'+o.total+' د.م</span><span class="meta">'+ST[o.s]+'</span></div>'+(o.s<3?'<button class="sm" onclick="next(\''+o.id+'\','+o.s+')">'+['قبل الطلب','الموزع أخذو','تم التوصيل'][o.s]+'</button>':'')+'</div>'}).join(""):'<div class="empty">ما كاينش طلبات دابا</div>')+
+    '<h2>زيد وجبة للمنيو</h2><input id="d_n" placeholder="سمية الوجبة"><input id="d_p" type="number" inputmode="numeric" placeholder="الثمن بالدرهم"><button class="big" style="margin-top:6px" onclick="addDish()">زيد الوجبة</button>'+
+    ds.map(function(d){return '<div class="row"><span>'+esc(d.name)+' · '+d.price+' د.م</span><button class="sm x" onclick="delDish(\''+d.id+'\')">مسح</button></div>'}).join("")+'</div>';
+  }else if(S.view==="home"){
+    var act=S.orders.filter(function(o){return o.s<3}).length;
+    h+='<header><h1>Makla</h1><p class="sub">شنو بغيتي تاكل اليوم؟</p></header>'+
+    (S.orders.length?'<div class="pad"><button class="sm" style="margin-top:8px" onclick="go(\'track\')">طلباتي'+(act?' ('+act+' جارية)':'')+'</button></div>':'')+
+    '<div class="chips">'+cats.map(function(c){return '<button class="chip" aria-pressed="'+(c===S.cat)+'" onclick="S.cat=\''+c+'\';render()">'+c+'</button>'}).join("")+'</div><div class="list">'+
+    R.filter(function(r){return S.cat==="الكل"||r.c===S.cat}).map(function(r){return '<button class="resto" onclick="go(\'menu\','+r.id+')"><span class="emoji">'+r.e+'</span><span><b>'+r.n+'</b><span class="meta">'+r.c+' · '+r.t+' · التوصيل '+r.f+' د.م</span></span></button>'}).join("")+'</div>'+bar();
+  }else if(S.view==="menu"){
+    var r2=rs(S.rid);
+    h+='<button class="back" onclick="go(\'home\')">رجوع ›</button><header><h1>'+r2.e+' '+r2.n+'</h1><p class="sub">'+r2.t+' · التوصيل '+r2.f+' د.م</p></header><div class="pad">'+
+    menu(r2.id).map(function(d,i){return '<div class="dish"><div class="t"><b>'+esc(d.name)+'</b><span class="price">'+d.price+' د.م</span></div><button class="add" onclick="add('+i+')">زيد</button></div>'}).join("")+'</div>'+bar();
+  }else if(S.view==="cart"){
+    var r3=rs(S.crid),p=S.prof||{};
+    h+='<button class="back" onclick="go(\'menu\','+r3.id+')">رجوع ›</button><header><h1>السلة</h1><p class="sub">'+r3.n+'</p></header><div class="pad">'+
+    items().map(function(x){var n=esc(x.name).replace(/'/g,"&#39;");return '<div class="row"><span>'+esc(x.name)+'</span><span class="qty"><button aria-label="نقص" onclick="chg(this.dataset.n,-1)" data-n="'+n+'">−</button>'+x.q+'<button aria-label="زيد" onclick="chg(this.dataset.n,1)" data-n="'+n+'">+</button></span></div>'}).join("")+
+    '<div class="row"><span>التوصيل</span><span>'+r3.f+' د.م</span></div><div class="row"><b>الإجمالي</b><b>'+(sub()+r3.f)+' د.م</b></div>'+
+    '<h2>معلومات التوصيل</h2><input id="f_n" placeholder="الاسم" value="'+esc(p.name||"")+'"><input id="f_p" type="tel" placeholder="رقم الهاتف" value="'+esc(p.phone||"")+'"><input id="f_a" placeholder="العنوان"><div class="err">'+esc(S.err)+'</div>'+
+    '<button class="big" onclick="order()">أكد الطلب · الدفع عند الاستلام</button></div>';
+  }else{
+    h+='<button class="back" onclick="go(\'home\')">رجوع ›</button><header><h1>طلباتي</h1></header><div class="pad">'+
+    (S.orders.length?S.orders.slice(0,5).map(function(o){return '<div class="card"><b>'+esc(o.rn)+'</b> · '+o.total+' د.م'+steps(o.s)+'</div>'}).join(""):'<div class="empty">ما عندك حتى طلب</div>')+'</div>';
+  }
+  app.innerHTML=h;
+}
+</script>
+</body>
+</html>
